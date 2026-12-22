@@ -260,7 +260,6 @@ export default function Home() {
             </div>
 
             {mode === "quiz" && !archivedAnswer ? <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="복습 도구">
-              <button type="button" className={outline} onClick={() => showArchive("previous")}>이전 퀴즈 다시보기</button>
               {answers.length > 0 && !completed && <p id="quiz-filter-note" className="basis-full text-xs leading-relaxed text-[#574a70]">필터를 바꾸면 새 퀴즈를 시작해요.</p>}
               {noPrevious && <p role="status" className="basis-full text-sm leading-relaxed text-[#574a70]">이 단원에서 다시 볼 이전 퀴즈가 아직 없어요.</p>}
             </div> : null}
@@ -376,14 +375,17 @@ export default function Home() {
                 </div>
                 {answer && <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                   <button type="button" aria-expanded={expanded} aria-controls="quiz-feedback" className={outline} onClick={() => setExpanded(!expanded)}>{expanded ? "보기 접기" : "문제 다시보기"}</button>
-                  <button type="button" className={primary} onClick={() => {
-                    if (!remaining.length) finishQuiz();
-                    else {
-                      moveQuizFocus.current = true;
-                      setExpanded(false);
-                      setQuizIndex(quizIndex + 1);
-                    }
-                  }}>{remaining.length ? "다음 문제" : "결과 보기"}</button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" className={`${outline} text-xs`} onClick={() => showArchive("previous")}>이전 퀴즈 다시보기</button>
+                    <button type="button" className={primary} onClick={() => {
+                      if (!remaining.length) finishQuiz();
+                      else {
+                        moveQuizFocus.current = true;
+                        setExpanded(false);
+                        setQuizIndex(quizIndex + 1);
+                      }
+                    }}>{remaining.length ? "다음 문제" : "결과 보기"}</button>
+                  </div>
                 </div>}
               </div>
             ) : (
