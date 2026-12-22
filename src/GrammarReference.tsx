@@ -129,8 +129,8 @@ const overviewLocation: GrammarLocation = { title: "문법 지도 전체", x: 0,
 export function GrammarMapButton() {
   const [location, setLocation] = useState<GrammarLocation | null>(null);
   return <>
-    <button type="button" aria-haspopup="dialog" className={`${control} shrink-0 px-2.5 text-xs sm:text-sm`} onClick={() => setLocation(overviewLocation)}>
-      <BookOpen aria-hidden="true" size={14} />문법 지도 전체 보기
+    <button type="button" aria-haspopup="dialog" aria-label="문법 지도 전체 보기" className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#d9cfee] bg-white text-[#482788] hover:bg-[#f1e9ff]" onClick={() => setLocation(overviewLocation)}>
+      <BookOpen aria-hidden="true" size={18} />
     </button>
     {location && <GrammarWindow location={location} onDismiss={() => setLocation(null)} />}
   </>;

@@ -219,17 +219,16 @@ export default function Home() {
       <header className="border-b border-[#e5dff2] bg-white/60">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-4 sm:px-9">
           <div className="flex items-center gap-3 font-bold"><span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-[#5635a7] font-serif text-2xl leading-none text-white">ñ</span><span lang="es">{content.title}</span></div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="text-sm text-[#574a70]">강의자료 기반 학습</span>
-            <GrammarMapButton />
-          </div>
+          <span className="text-sm text-[#574a70]">강의자료 기반 학습</span>
         </div>
       </header>
       <main id="study" tabIndex={-1} className="mx-auto max-w-6xl px-5 pt-7 pb-12 sm:px-9 sm:pt-14">
         <header className="mb-6 sm:mb-9">
           <p lang="es" className="mb-2 font-serif text-lg text-[#5635a7]">Gramática española</p>
-          <h1 className="text-4xl font-extrabold tracking-heading text-balance sm:text-5xl">스페인어 문법</h1>
-          <p className="mt-3 text-[#574a70]">암기카드로 개념을 떠올리고, 퀴즈로 실력을 확인해요.</p>
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-4xl font-extrabold tracking-heading text-balance sm:text-5xl">스페인어 문법</h1>
+            <GrammarMapButton />
+          </div>
         </header>
         <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
           <aside aria-labelledby="chapter-heading" className="rounded-2xl border border-[#e5dff2] bg-white p-3 md:p-4 md:self-start">
@@ -246,15 +245,18 @@ export default function Home() {
             <div className="mt-1 border-t border-[#e5dff2] pt-2 md:mt-3 md:pt-3">
               <button type="button" aria-pressed={mode === "cards" ? cardFilter : quizFilter} onClick={toggleFilter}
                 aria-describedby={mode === "quiz" && answers.length > 0 && !completed ? "quiz-filter-note" : undefined}
-                className={`${toggleStyle} w-full justify-center px-2.5`}>
-                복습하기 보기 <span aria-hidden="true" className="ml-1 tabular-nums">{mode === "cards" ? checkedCards.length : checkedQuizzes.length}</span>
+                className={`flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm ${mode === "cards" ? cardFilter : quizFilter ? "bg-[#eee5ff] font-bold text-[#482788]" : "text-[#574a70] hover:bg-[#f7f2ff]"}`}>
+                복습하기 보기
               </button>
             </div>
           </aside>
           <section aria-label={`${activeLabel} 학습`}>
-            <div role="group" aria-label="학습 방식" className="mb-5 inline-flex gap-1 rounded-2xl border border-[#e5dff2] bg-white p-1">
-              <button type="button" aria-pressed={mode === "cards"} onClick={() => setMode("cards")} className={mode === "cards" ? primary : "min-h-11 rounded-xl px-4 text-sm font-bold text-[#574a70] hover:bg-[#f1e9ff]"}>암기카드 <span className="ml-1 tabular-nums">{cardDeck.length}</span></button>
-              <button type="button" aria-pressed={mode === "quiz"} onClick={() => setMode("quiz")} className={mode === "quiz" ? primary : "min-h-11 rounded-xl px-4 text-sm font-bold text-[#574a70] hover:bg-[#f1e9ff]"}>퀴즈 <span className="ml-1 tabular-nums">{quizDeck.length}</span></button>
+            <div className="mb-5">
+              <div role="group" aria-label="학습 방식" className="inline-flex gap-1 rounded-2xl border border-[#e5dff2] bg-white p-1">
+                <button type="button" aria-pressed={mode === "cards"} onClick={() => setMode("cards")} className={mode === "cards" ? primary : "min-h-11 rounded-xl px-4 text-sm font-bold text-[#574a70] hover:bg-[#f1e9ff]"}>암기카드 <span className="ml-1 tabular-nums">{cardDeck.length}</span></button>
+                <button type="button" aria-pressed={mode === "quiz"} onClick={() => setMode("quiz")} className={mode === "quiz" ? primary : "min-h-11 rounded-xl px-4 text-sm font-bold text-[#574a70] hover:bg-[#f1e9ff]"}>퀴즈 <span className="ml-1 tabular-nums">{quizDeck.length}</span></button>
+              </div>
+              <p className="mt-2 text-xs text-[#574a70]">암기카드로 개념을 떠올리고, 퀴즈로 실력을 확인해요.</p>
             </div>
 
             {mode === "quiz" && !archivedAnswer ? <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="복습 도구">
@@ -394,7 +396,7 @@ export default function Home() {
             )}
           </section>
         </div>
-        <footer className="mt-10 border-t border-[#e5dff2] pt-4 text-sm leading-relaxed break-keep text-[#574a70]">출처 : 이 프로그램은 정영웅님의 스페인어 문법 정리자료를 토대로 하였음</footer>
+        <footer className="mt-10 overflow-x-auto border-t border-[#e5dff2] pt-4 text-xs whitespace-nowrap text-[#574a70]">출처 : 이 프로그램은 정영웅님의 스페인어 문법 정리자료를 토대로 하였음</footer>
       </main>
     </div>
   );
