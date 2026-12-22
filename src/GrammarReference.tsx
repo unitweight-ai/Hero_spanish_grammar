@@ -124,6 +124,18 @@ function GrammarWindow({ location, onDismiss }: { location: GrammarLocation; onD
   );
 }
 
+const overviewLocation: GrammarLocation = { title: "문법 지도 전체", x: 0, y: 0 };
+
+export function GrammarMapButton() {
+  const [location, setLocation] = useState<GrammarLocation | null>(null);
+  return <>
+    <button type="button" aria-haspopup="dialog" className={`${control} shrink-0 px-2.5 text-xs sm:text-sm`} onClick={() => setLocation(overviewLocation)}>
+      <BookOpen aria-hidden="true" size={14} />문법 지도 전체 보기
+    </button>
+    {location && <GrammarWindow location={location} onDismiss={() => setLocation(null)} />}
+  </>;
+}
+
 export default function GrammarReference({ topic, prompt, note, reference }: { topic: number; prompt: string; note: string; reference?: GrammarLocation }) {
   const [location, setLocation] = useState<GrammarLocation | null>(null);
   return <>

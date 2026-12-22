@@ -43,10 +43,11 @@ function readRun(value: unknown, topic: number): QuizRun | null {
     if (!Array.isArray(entry) || typeof entry[0] !== "string" || typeof entry[1] !== "string") return null;
     const quiz = quizByPrompt.get(entry[0]);
     const selected = quiz?.options.indexOf(entry[1]) ?? -1;
-    if (!quiz || selected < 0 || (topic !== -1 && quiz.topic !== topic)) return null;
+    if (!quiz || selected < 0) continue;
+    if (topic !== -1 && quiz.topic !== topic) return null;
     run.push({ quiz, selected });
   }
-  return run;
+  return run.length ? run : null;
 }
 
 export function loadHistory(): History {

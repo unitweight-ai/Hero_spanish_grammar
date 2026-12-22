@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { content } from "../content";
 import { cardComparisons, cards, quizzes, topics } from "../study";
 import { conjugations, type Paradigm } from "../conjugation";
-import GrammarReference from "../GrammarReference";
+import GrammarReference, { GrammarMapButton } from "../GrammarReference";
 import HayEstarReference, { hayEstarQuestion } from "../HayEstarReference";
 import CardGrammarNote, { getCardGrammarNote } from "../CardGrammarNote";
 import { cardKey, loadHistory, loadMarks, saveHistory, saveMarks, type QuizAnswer, type QuizRun, type StudyQuiz } from "../study-progress";
@@ -63,8 +63,11 @@ function shuffled<T>(items: readonly T[]): T[] {
   return result;
 }
 
-function mixedDecks() {
-  return { cards: shuffled(cards), quizzes: shuffled(quizzes) };
+function buildDecks(nextTopic: number) {
+  return {
+    cards: shuffled(nextTopic === -1 ? cards : cards.filter((item) => item.topic === nextTopic)),
+    quizzes: shuffled(nextTopic === -1 ? quizzes : quizzes.filter((item) => item.topic === nextTopic)),
+  };
 }
 
 function ConjugationTables({ paradigms }: { paradigms: Paradigm[] }) {
@@ -87,7 +90,7 @@ function ConjugationTables({ paradigms }: { paradigms: Paradigm[] }) {
 
 export default function Home() {
   const [topic, setTopic] = useState(-1);
-  const [mixed, setMixed] = useState(mixedDecks);
+  const [decks, setDecks] = useState(() => buildDecks(-1));
   const [mode, setMode] = useState<"cards" | "quiz">("cards");
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -113,8 +116,8 @@ export default function Home() {
     }
   }, [quizIndex, review, completed, archive]);
 
-  const cardDeck = topic === -1 ? mixed.cards : cards.filter((item) => item.topic === topic);
-  const quizDeck = topic === -1 ? mixed.quizzes : quizzes.filter((item) => item.topic === topic);
+  const cardDeck = decks.cards;
+  const quizDeck = decks.quizzes;
   const checkedCards = cardDeck.filter((item) => marks.cards.has(cardKey(item)));
   const checkedQuizzes = quizDeck.filter((item) => marks.quiz.has(item.prompt));
   const deck = cardFilter ? checkedCards : cardDeck;
@@ -152,9 +155,11 @@ export default function Home() {
 
   function finishQuiz() {
     if (!answers.length) return;
-    const next = { ...history, [topic]: [answers, ...(history[topic] ?? []).slice(0, 1)] };
-    saveHistory(next);
-    setHistory(next);
+    if (!review) {
+      const next = { ...history, [topic]: [answers, ...(history[topic] ?? []).slice(0, 1)] };
+      saveHistory(next);
+      setHistory(next);
+    }
     moveQuizFocus.current = true;
     setCompleted(true);
   }
@@ -192,17 +197,14 @@ export default function Home() {
 
   function chooseTopic(value: number) {
     if (value === topic) return;
-    if (value === -1) setMixed(mixedDecks());
+    setDecks(buildDecks(value));
     setTopic(value);
     goToCard(0);
     startQuiz();
   }
 
   function restartQuiz() {
-    if (topic === -1) {
-      const nextOrder = shuffled(quizzes);
-      setMixed((current) => ({ ...current, quizzes: nextOrder }));
-    }
+    setDecks((current) => ({ ...current, quizzes: shuffled(current.quizzes) }));
     startQuiz();
   }
 
@@ -217,7 +219,10 @@ export default function Home() {
       <header className="border-b border-[#e5dff2] bg-white/60">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-4 sm:px-9">
           <div className="flex items-center gap-3 font-bold"><span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-[#5635a7] font-serif text-2xl leading-none text-white">ñ</span><span lang="es">{content.title}</span></div>
-          <span className="text-sm text-[#574a70]">강의자료 기반 학습</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="text-sm text-[#574a70]">강의자료 기반 학습</span>
+            <GrammarMapButton />
+          </div>
         </div>
       </header>
       <main id="study" tabIndex={-1} className="mx-auto max-w-6xl px-5 pt-7 pb-12 sm:px-9 sm:pt-14">
@@ -229,7 +234,7 @@ export default function Home() {
         <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
           <aside aria-labelledby="chapter-heading" className="rounded-2xl border border-[#e5dff2] bg-white p-3 md:p-4 md:self-start">
             <h2 id="chapter-heading" className="px-2 pb-2 text-sm font-bold text-[#574a70] md:pt-1">단원 선택</h2>
-            <ul className="flex flex-wrap gap-1 text-sm md:grid">
+            <ul className="flex flex-wrap gap-x-1 text-sm md:grid md:gap-1">
               {["전체 단원", ...topics].map((label, i) => (
                 <li key={label}>
                   <button type="button" aria-pressed={topic === i - 1} onClick={() => chooseTopic(i - 1)} className={`flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left md:gap-3 ${topic === i - 1 ? "bg-[#eee5ff] font-bold text-[#482788]" : "text-[#574a70] hover:bg-[#f7f2ff]"}`}>
@@ -238,6 +243,13 @@ export default function Home() {
                 </li>
               ))}
             </ul>
+            <div className="mt-1 border-t border-[#e5dff2] pt-2 md:mt-3 md:pt-3">
+              <button type="button" aria-pressed={mode === "cards" ? cardFilter : quizFilter} onClick={toggleFilter}
+                aria-describedby={mode === "quiz" && answers.length > 0 && !completed ? "quiz-filter-note" : undefined}
+                className={`${toggleStyle} w-full justify-center px-2.5`}>
+                복습하기 보기 <span aria-hidden="true" className="ml-1 tabular-nums">{mode === "cards" ? checkedCards.length : checkedQuizzes.length}</span>
+              </button>
+            </div>
           </aside>
           <section aria-label={`${activeLabel} 학습`}>
             <div role="group" aria-label="학습 방식" className="mb-5 inline-flex gap-1 rounded-2xl border border-[#e5dff2] bg-white p-1">
@@ -245,14 +257,10 @@ export default function Home() {
               <button type="button" aria-pressed={mode === "quiz"} onClick={() => setMode("quiz")} className={mode === "quiz" ? primary : "min-h-11 rounded-xl px-4 text-sm font-bold text-[#574a70] hover:bg-[#f1e9ff]"}>퀴즈 <span className="ml-1 tabular-nums">{quizDeck.length}</span></button>
             </div>
 
-            {!archivedAnswer || mode === "cards" ? <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="복습 도구">
-              <button type="button" aria-pressed={mode === "cards" ? cardFilter : quizFilter} className={toggleStyle} onClick={toggleFilter}
-                aria-describedby={mode === "quiz" && answers.length > 0 && !completed ? "quiz-filter-note" : undefined}>
-                체크한 항목만 보기 <span aria-hidden="true" className="ml-1 tabular-nums">{mode === "cards" ? checkedCards.length : checkedQuizzes.length}</span>
-              </button>
-              {mode === "quiz" && <button type="button" className={outline} onClick={() => showArchive("previous")}>이전 퀴즈 다시보기</button>}
-              {mode === "quiz" && answers.length > 0 && !completed && <p id="quiz-filter-note" className="basis-full text-xs leading-relaxed text-[#574a70]">필터를 바꾸면 새 퀴즈를 시작해요.</p>}
-              {mode === "quiz" && noPrevious && <p role="status" className="basis-full text-sm leading-relaxed text-[#574a70]">이 단원에서 다시 볼 이전 퀴즈가 아직 없어요.</p>}
+            {mode === "quiz" && !archivedAnswer ? <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="복습 도구">
+              <button type="button" className={outline} onClick={() => showArchive("previous")}>이전 퀴즈 다시보기</button>
+              {answers.length > 0 && !completed && <p id="quiz-filter-note" className="basis-full text-xs leading-relaxed text-[#574a70]">필터를 바꾸면 새 퀴즈를 시작해요.</p>}
+              {noPrevious && <p role="status" className="basis-full text-sm leading-relaxed text-[#574a70]">이 단원에서 다시 볼 이전 퀴즈가 아직 없어요.</p>}
             </div> : null}
 
             {mode === "cards" ? (
