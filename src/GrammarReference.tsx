@@ -14,6 +14,7 @@ function GrammarWindow({ location, onDismiss }: { location: GrammarLocation; onD
   const drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
   const focusPoint = useRef<{ x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(defaultZoom);
+  const [fitWidth, setFitWidth] = useState<number | null>(null);
   const [imageState, setImageState] = useState<"loading" | "ready" | "error">("loading");
   const titleId = useId();
   const helpId = useId();
@@ -28,13 +29,20 @@ function GrammarWindow({ location, onDismiss }: { location: GrammarLocation; onD
     const element = dialog.current;
     if (!element) return;
     element.showModal();
-    if (location.detailWidth && viewport.current) {
-      const available = viewport.current.clientWidth - 24;
-      const detailWidth = location.detailWidth;
-      for (let index = defaultZoom; index >= 0; index--) {
-        if (detailWidth * zoomSteps[index] / 1400 > available) continue;
-        if (index < defaultZoom) setZoom(index);
-        break;
+    if (location.full && viewport.current) {
+      setZoom(defaultZoom);
+      const pane = viewport.current;
+      setFitWidth(Math.max(320, Math.floor(Math.min(pane.clientWidth, pane.clientHeight * 4800 / 3403))));
+    } else {
+      setFitWidth(null);
+      if (location.detailWidth && viewport.current) {
+        const available = viewport.current.clientWidth - 24;
+        const detailWidth = location.detailWidth;
+        for (let index = defaultZoom; index >= 0; index--) {
+          if (detailWidth * zoomSteps[index] / 1400 > available) continue;
+          if (index < defaultZoom) setZoom(index);
+          break;
+        }
       }
     }
     return () => { if (element.open) element.close(); };
@@ -59,7 +67,9 @@ function GrammarWindow({ location, onDismiss }: { location: GrammarLocation; onD
   function changeZoom(step: number) {
     const element = viewport.current;
     if (!element || !zoomSteps[zoom + step]) return;
-    focusPoint.current = { x: (element.scrollLeft + element.clientWidth / 2) / width, y: (element.scrollTop + element.clientHeight / 2) / width };
+    const current = fitWidth ?? width;
+    focusPoint.current = { x: (element.scrollLeft + element.clientWidth / 2) / current, y: (element.scrollTop + element.clientHeight / 2) / current };
+    setFitWidth(null);
     setZoom(zoom + step);
   }
 
@@ -104,7 +114,7 @@ function GrammarWindow({ location, onDismiss }: { location: GrammarLocation; onD
           <div ref={viewport} tabIndex={0} role="region" aria-label="문법 자료 보기" aria-describedby={helpId}
             className="absolute inset-0 cursor-grab select-none overflow-auto overscroll-contain data-[dragging=true]:cursor-grabbing focus-visible:outline-offset-[-3px] [touch-action:pan-x_pan-y_pinch-zoom]"
             onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
-            <img src={`${documentPath}.webp`} width={4800} height={3403} style={{ width, height: width * 3403 / 4800 }}
+            <img src={`${documentPath}.webp`} width={4800} height={3403} style={{ width: fitWidth ?? width, height: (fitWidth ?? width) * 3403 / 4800 }}
               alt="스페인어 문법 요약 원본 도표. 텍스트를 읽으려면 원본 PDF를 열어 주세요."
               draggable={false} className="pointer-events-none block max-w-none"
               onLoad={() => setImageState("ready")} onError={() => setImageState("error")} />
@@ -124,7 +134,7 @@ function GrammarWindow({ location, onDismiss }: { location: GrammarLocation; onD
   );
 }
 
-const overviewLocation: GrammarLocation = { title: "문법 지도 전체", x: 0, y: 0 };
+const overviewLocation: GrammarLocation = { title: "문법 지도 전체", x: 0, y: 0, full: true };
 
 export function GrammarMapButton() {
   const [location, setLocation] = useState<GrammarLocation | null>(null);

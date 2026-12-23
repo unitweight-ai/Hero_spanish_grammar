@@ -1,4 +1,4 @@
-export type GrammarLocation = { title: string; x: number; y: number; detailWidth?: number };
+export type GrammarLocation = { title: string; x: number; y: number; detailWidth?: number; full?: boolean };
 type Rule = [RegExp, GrammarLocation];
 const at = (title: string, x: number, y: number): GrammarLocation => ({ title, x, y });
 const rule = (pattern: RegExp, title: string, x: number, y: number): Rule => [pattern, at(title, x, y)];
