@@ -369,9 +369,9 @@ export default function Home() {
                     </div>
                   )}
                 </div>
-                {answer && <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                   <button type="button" className={`${outline} text-xs`} onClick={() => showArchive("previous")}>이전 퀴즈 다시보기</button>
-                  <div className="flex flex-wrap items-center gap-2">
+                  {answer && <div className="flex flex-wrap items-center gap-2">
                     <button type="button" aria-expanded={expanded} aria-controls="quiz-feedback" className={outline} onClick={() => setExpanded(!expanded)}>{expanded ? "보기 접기" : "문제 다시보기"}</button>
                     <button type="button" className={primary} onClick={() => {
                       if (!remaining.length) finishQuiz();
@@ -381,8 +381,8 @@ export default function Home() {
                         setQuizIndex(quizIndex + 1);
                       }
                     }}>{remaining.length ? "다음 문제" : "결과 보기"}</button>
-                  </div>
-                </div>}
+                  </div>}
+                </div>
               </div>
             ) : (
               <div className="rounded-3xl border border-[#e5dff2] bg-white p-6">

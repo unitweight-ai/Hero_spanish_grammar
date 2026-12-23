@@ -3,8 +3,8 @@ import { BookOpen, Minus, Plus } from "lucide-react";
 import { grammarLocation, type GrammarLocation } from "./grammar-locations";
 
 const documentPath = `${import.meta.env.BASE_URL}grammar/spanish-summary`;
-const zoomSteps = [1400, 2000, 2600, 3650, 4800];
-const defaultZoom = 3;
+const zoomSteps = [1400, 1900, 2500, 3200, 4000, 4800];
+const defaultZoom = 2;
 const control = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[#d9cfee] bg-white px-3 text-sm font-bold text-[#482788] hover:bg-[#f1e9ff] disabled:cursor-not-allowed disabled:opacity-45";
 
 function GrammarWindow({ location, onDismiss }: { location: GrammarLocation; onDismiss: () => void }) {
@@ -19,6 +19,7 @@ function GrammarWindow({ location, onDismiss }: { location: GrammarLocation; onD
   const titleId = useId();
   const helpId = useId();
   const width = zoomSteps[zoom];
+  const shown = fitWidth ?? width;
 
   function focusLocation(element: HTMLDivElement, imageWidth: number) {
     const scale = imageWidth / 1400;
@@ -66,11 +67,15 @@ function GrammarWindow({ location, onDismiss }: { location: GrammarLocation; onD
 
   function changeZoom(step: number) {
     const element = viewport.current;
-    if (!element || !zoomSteps[zoom + step]) return;
+    if (!element) return;
     const current = fitWidth ?? width;
+    let next = -1;
+    if (step > 0) next = zoomSteps.findIndex((stepWidth) => stepWidth > current);
+    else for (let index = zoomSteps.length - 1; index >= 0; index--) { if (zoomSteps[index] < current) { next = index; break; } }
+    if (next < 0) return;
     focusPoint.current = { x: (element.scrollLeft + element.clientWidth / 2) / current, y: (element.scrollTop + element.clientHeight / 2) / current };
     setFitWidth(null);
-    setZoom(zoom + step);
+    setZoom(next);
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
@@ -123,8 +128,8 @@ function GrammarWindow({ location, onDismiss }: { location: GrammarLocation; onD
         </div>
         <footer className="flex shrink-0 flex-wrap items-center gap-2 p-3 sm:px-6">
           <div className="flex gap-1" role="group" aria-label="문법 자료 확대·축소">
-            <button type="button" aria-label="자료 축소" disabled={zoom === 0 || imageState !== "ready"} className={`${control} w-11 px-0`} onClick={() => changeZoom(-1)}><Minus aria-hidden="true" size={17} /></button>
-            <button type="button" aria-label="자료 확대" disabled={zoom === zoomSteps.length - 1 || imageState !== "ready"} className={`${control} w-11 px-0`} onClick={() => changeZoom(1)}><Plus aria-hidden="true" size={17} /></button>
+            <button type="button" aria-label="자료 축소" disabled={shown <= zoomSteps[0] || imageState !== "ready"} className={`${control} w-11 px-0`} onClick={() => changeZoom(-1)}><Minus aria-hidden="true" size={17} /></button>
+            <button type="button" aria-label="자료 확대" disabled={shown >= zoomSteps[zoomSteps.length - 1] || imageState !== "ready"} className={`${control} w-11 px-0`} onClick={() => changeZoom(1)}><Plus aria-hidden="true" size={17} /></button>
           </div>
           <button type="button" className={control} disabled={imageState !== "ready"} onClick={() => { if (viewport.current) focusLocation(viewport.current, width); }}>관련 위치로</button>
           <a href={`${documentPath}.pdf`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-1 text-sm font-bold text-[#482788] underline underline-offset-4 hover:text-[#211345]">원본 PDF (새 탭)</a>

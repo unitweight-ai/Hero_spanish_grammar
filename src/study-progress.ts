@@ -40,10 +40,11 @@ function readRun(value: unknown, topic: number): QuizRun | null {
   if (!Array.isArray(value) || !value.length || value.length > quizzes.length) return null;
   const run: QuizRun = [];
   for (const entry of value) {
-    if (!Array.isArray(entry) || typeof entry[0] !== "string" || typeof entry[1] !== "string") return null;
+    if (!Array.isArray(entry) || typeof entry[0] !== "string") return null;
     const quiz = quizByPrompt.get(entry[0]);
-    const selected = quiz?.options.indexOf(entry[1]) ?? -1;
-    if (!quiz || selected < 0) continue;
+    // 옛 기록은 고른 답을 번호로 저장했으므로 문자열 보기와 번호 형식을 모두 읽는다.
+    const selected = typeof entry[1] === "number" ? entry[1] : quiz?.options.indexOf(entry[1]) ?? -1;
+    if (!quiz || selected < 0 || selected >= quiz.options.length) continue;
     if (topic !== -1 && quiz.topic !== topic) return null;
     run.push({ quiz, selected });
   }
