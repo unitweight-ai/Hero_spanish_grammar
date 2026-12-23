@@ -242,10 +242,9 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <div className="mt-1 border-t border-[#e5dff2] pt-2 md:mt-3 md:pt-3">
-              <button type="button" aria-pressed={mode === "cards" ? cardFilter : quizFilter} onClick={toggleFilter}
-                aria-describedby={mode === "quiz" && answers.length > 0 && !completed ? "quiz-filter-note" : undefined}
-                className={`flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm ${mode === "cards" ? cardFilter : quizFilter ? "bg-[#eee5ff] font-bold text-[#482788]" : "text-[#574a70] hover:bg-[#f7f2ff]"}`}>
+            <div className="mt-0.5 border-t border-[#e5dff2] pt-1 md:pt-2">
+              <button type="button" aria-pressed={(mode === "cards" ? cardFilter : quizFilter) || undefined} onClick={toggleFilter}
+                className={`flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm ${(mode === "cards" ? cardFilter : quizFilter) ? "bg-[#eee5ff] font-bold text-[#482788]" : "text-[#574a70] hover:bg-[#f7f2ff]"}`}>
                 복습하기 보기
               </button>
             </div>
@@ -259,10 +258,7 @@ export default function Home() {
               <p className="mt-2 text-xs text-[#574a70]">암기카드로 개념을 떠올리고, 퀴즈로 실력을 확인해요.</p>
             </div>
 
-            {mode === "quiz" && !archivedAnswer ? <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="복습 도구">
-              {answers.length > 0 && !completed && <p id="quiz-filter-note" className="basis-full text-xs leading-relaxed text-[#574a70]">필터를 바꾸면 새 퀴즈를 시작해요.</p>}
-              {noPrevious && <p role="status" className="basis-full text-sm leading-relaxed text-[#574a70]">이 단원에서 다시 볼 이전 퀴즈가 아직 없어요.</p>}
-            </div> : null}
+            {mode === "quiz" && !archivedAnswer && noPrevious ? <p role="status" className="mb-4 text-sm leading-relaxed text-[#574a70]">이 단원에서 다시 볼 이전 퀴즈가 아직 없어요.</p> : null}
 
             {mode === "cards" ? (
               card ? <>
@@ -374,9 +370,9 @@ export default function Home() {
                   )}
                 </div>
                 {answer && <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <button type="button" aria-expanded={expanded} aria-controls="quiz-feedback" className={outline} onClick={() => setExpanded(!expanded)}>{expanded ? "보기 접기" : "문제 다시보기"}</button>
+                  <button type="button" className={`${outline} text-xs`} onClick={() => showArchive("previous")}>이전 퀴즈 다시보기</button>
                   <div className="flex flex-wrap items-center gap-2">
-                    <button type="button" className={`${outline} text-xs`} onClick={() => showArchive("previous")}>이전 퀴즈 다시보기</button>
+                    <button type="button" aria-expanded={expanded} aria-controls="quiz-feedback" className={outline} onClick={() => setExpanded(!expanded)}>{expanded ? "보기 접기" : "문제 다시보기"}</button>
                     <button type="button" className={primary} onClick={() => {
                       if (!remaining.length) finishQuiz();
                       else {
