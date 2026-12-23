@@ -2,6 +2,7 @@ import { extraByTopic } from "./study-extra";
 import { quizPractice } from "./quiz-practice";
 import { quizExpansion } from "./quiz-expansion";
 import { addedCards } from "./study-card-expansion";
+import { expansionCards, expansionQuizzes } from "./study-expansion";
 import { verbExpressionExercises, verbExpressionLessons } from "./study-verb-expressions";
 import type { GrammarLocation } from "./grammar-locations";
 import translations from "./study-translations.json";
@@ -115,12 +116,15 @@ export const cards = topicOrder.flatMap<Card & { quiz?: Quiz }>((topic, index) =
     ...card(topic, question, answer, note, example, { ...multipleChoice(prompt, key, [one, two, three]), note: quizNote }), topic: index,
   })),
   ...addedCards[topic].map((entry) => ({ ...entry, topic: index })),
+  ...(expansionCards[topic] ?? []).map(([question, answer, note, example, translation]) => ({
+    ...card(topic, question, answer, note, example), topic: index, translation,
+  })),
   ...(topic === "essentials" ? verbExpressionLessons.map(({ card }) => ({ ...card, topic: index })) : []),
 ]).map((entry) => ({ ...entry, translation: entry.translation ?? cardTranslations.get(entry.example) }));
 
 export const quizzes = [
   ...cards.flatMap(({ quiz, topic, note }) => quiz ? [{ topic, ...quiz, note: quiz.note ?? note }] : []),
-  ...topicOrder.flatMap((key, topic) => [...quizPractice[key], ...quizExpansion[key]].map(([prompt, answer, wrong1, wrong2, wrong3, note]) => ({
+  ...topicOrder.flatMap((key, topic) => [...quizPractice[key], ...quizExpansion[key], ...(expansionQuizzes[key] ?? [])].map(([prompt, answer, wrong1, wrong2, wrong3, note]) => ({
     topic, ...multipleChoice(prompt, answer, [wrong1, wrong2, wrong3]), note,
   }))),
 ].map((entry) => ({ ...entry, translation: quizTranslations.get(entry.prompt) })).concat(
